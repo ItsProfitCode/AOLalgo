@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todoschool — Student Task Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M4 6h3M10 6h10M4 12h3M10 12h10M4 18h3M10 18h10" stroke="#2563EB" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="5.5" cy="6" r="1.4" fill="#2563EB"/>
+            <circle cx="5.5" cy="12" r="1.4" fill="#2563EB"/>
+            <circle cx="5.5" cy="18" r="1.4" fill="#2563EB"/>
+          </svg>
+        </div>
+        <span class="brand-name"><strong>Todo</strong>school</span>
+      </div>
+
+      <nav class="nav-menu" aria-label="Menu Utama">
+        <button class="nav-item active" data-view="dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5 12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5Z"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="tasks">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>
+          <span>Tugas Saya</span>
+          <span class="nav-badge" id="navTaskBadge">0</span>
+        </button>
+        <button class="nav-item" data-view="schedule">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+          <span>Jadwal Kuliah</span>
+        </button>
+        <button class="nav-item" data-view="calendar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>
+          <span>Kalender</span>
+        </button>
+        <button class="nav-item" data-view="files">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>
+          <span>File Data (.txt)</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-sidebar-add" id="sidebarAddTaskBtn">
+          <span>+ Tambah Tugas</span>
+        </button>
+        <p class="sidebar-note">Data tersimpan otomatis &amp; mendukung format <code>tasks.txt</code></p>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-wrapper">
+      <!-- Dark Top Header Banner (Todoschool style) -->
+      <header class="top-banner">
+        <div class="top-banner-row">
+          <div class="banner-left">
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Buka Menu">☰</button>
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          </div>
+
+          <div class="banner-right">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" id="globalSearch" placeholder="Cari tugas atau mata kuliah..." autocomplete="off" />
+              <button class="search-clear" id="clearSearchBtn" title="Hapus pencarian" hidden>&times;</button>
+            </div>
+            <button class="btn-primary" id="openAddTaskModal">+ Tambah Tugas</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Views -->
+      <main class="content-area">
+        <!-- VIEW 1: DASHBOARD -->
+        <section class="view active" id="view-dashboard">
+          <div class="dashboard-grid">
+            <div class="dashboard-left">
+              <!-- Overlapping Summary Cards -->
+              <div class="summary-cards">
+                <div class="stat-card">
+                  <div class="stat-label">
+                    <span class="stat-icon icon-blue">📅</span>
+                    <span>Tugas Hari ini</span>
+                  </div>
+                  <div class="stat-value" id="statToday">0</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">
+                    <span class="stat-icon icon-yellow">📄</span>
+                    <span>Jumlah Tugas</span>
+                  </div>
+                  <div class="stat-value" id="statTotal">0</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">
+                    <span class="stat-icon icon-green">✓</span>
+                    <span>Tugas Selesai</span>
+                  </div>
+                  <div class="stat-value">
+                    <span id="statCompleted">0</span>
+                    <span class="stat-sub">/ <span id="statTotalSub">0</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tugas Hari Ini -->
+              <div class="section-block">
+                <div class="section-header">
+                  <h2>Tugas Hari ini</h2>
+                  <button class="btn-link" id="sortDashBtn" title="Urutkan berdasarkan deadline terdekat (Bubble Sort)">
+                    ↕ Urutkan Deadline
+                  </button>
+                </div>
+                <div class="task-list-card">
+                  <form class="quick-add-row" id="quickAddTodayForm">
+                    <span class="quick-checkbox-placeholder"></span>
+                    <input type="text" id="quickAddTodayInput" placeholder="Klik di sini untuk menambahkan tugas hari ini..." />
+                    <button type="submit" class="btn-quick-save">Tambah</button>
+                  </form>
+                  <div id="todayTaskList" class="task-rows"></div>
+                </div>
+              </div>
+
+              <!-- Tugas yang Akan Datang -->
+              <div class="section-block">
+                <div class="section-header">
+                  <h2>Tugas yang akan datang</h2>
+                  <span class="section-hint" id="upcomingCountLabel">0 tugas</span>
+                </div>
+                <div class="task-list-card">
+                  <div id="upcomingTaskList" class="task-rows"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Mini Calendar & Weekly Chart -->
+            <aside class="dashboard-right">
+              <div class="widget-card calendar-widget">
+                <div class="widget-header">
+                  <div class="widget-title">
+                    <span class="widget-icon">📅</span>
+                    <span>Kalender</span>
+                  </div>
+                  <div class="cal-nav">
+                    <button id="miniCalPrev" aria-label="Bulan sebelumnya">‹</button>
+                    <span id="miniCalMonthLabel">Desember 2026</span>
+                    <button id="miniCalNext" aria-label="Bulan berikutnya">›</button>
+                  </div>
+                </div>
+                <div class="mini-cal-grid" id="miniCalGrid"></div>
+                <div class="mini-cal-agenda">
+                  <h3 id="miniCalAgendaTitle">Tugas Hari Ini</h3>
+                  <div id="miniCalAgendaList" class="agenda-list"></div>
+                </div>
+              </div>
+
+              <div class="widget-card chart-widget">
+                <div class="widget-header">
+                  <div class="widget-title">
+                    <span class="widget-icon">📊</span>
+                    <span>Penyelesaian Tugas Mingguan</span>
+                  </div>
+                </div>
+                <div class="bar-chart" id="weeklyBarChart"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW 2: TUGAS SAYA (Full List, Filter, Search, Sort) -->
+        <section class="view" id="view-tasks">
+          <div class="toolbar-card">
+            <div class="toolbar-filters">
+              <select id="filterCourse" aria-label="Filter Mata Kuliah">
+                <option value="all">Semua Mata Kuliah</option>
+              </select>
+              <select id="filterPriority" aria-label="Filter Prioritas">
+                <option value="all">Semua Prioritas</option>
+                <option value="1">Prioritas Tinggi</option>
+                <option value="2">Prioritas Sedang</option>
+                <option value="3">Prioritas Rendah</option>
+              </select>
+              <select id="filterStatus" aria-label="Filter Status">
+                <option value="all">Semua Status</option>
+                <option value="pending">Belum Selesai</option>
+                <option value="completed">Selesai</option>
+              </select>
+            </div>
+            <div class="toolbar-actions">
+              <button class="btn-secondary" id="sortDeadlineBtn">↕ Urutkan Deadline (Bubble Sort)</button>
+              <button class="btn-secondary" id="sortPriorityBtn">★ Urutkan Prioritas</button>
+            </div>
+          </div>
+
+          <div class="table-card">
+            <div class="table-responsive">
+              <table class="task-table">
+                <thead>
+                  <tr>
+                    <th style="width: 44px;">Selesai</th>
+                    <th>ID</th>
+                    <th>Nama Tugas</th>
+                    <th>Mata Kuliah</th>
+                    <th>Deadline</th>
+                    <th>Prioritas</th>
+                    <th>Status</th>
+                    <th style="width: 90px;">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="allTasksTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: JADWAL KULIAH (MyStudyLife style timetable) -->
+        <section class="view" id="view-schedule">
+          <div class="toolbar-card">
+            <div>
+              <h2 style="margin: 0; font-size: 1.05rem;">Jadwal Perkuliahan Mingguan</h2>
+              <p style="margin: 4px 0 0; color: var(--muted); font-size: 0.85rem;">Kelola mata kuliah, hari, jam, dan ruangan kelas.</p>
+            </div>
+            <button class="btn-primary" id="openAddScheduleModal">+ Tambah Jadwal</button>
+          </div>
+
+          <div class="schedule-grid" id="scheduleGrid"></div>
+        </section>
+
+        <!-- VIEW 4: KALENDER LENGKAP -->
+        <section class="view" id="view-calendar">
+          <div class="widget-card full-calendar-card">
+            <div class="widget-header">
+              <div class="widget-title">
+                <span class="widget-icon">📅</span>
+                <span id="fullCalTitle">Kalender Tugas</span>
+              </div>
+              <div class="cal-nav">
+                <button id="fullCalPrev">‹ Sebelumnya</button>
+                <button id="fullCalToday">Hari Ini</button>
+                <button id="fullCalNext">Berikutnya ›</button>
+              </div>
+            </div>
+            <div class="full-cal-grid" id="fullCalGrid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: FILE DATA (.txt) -->
+        <section class="view" id="view-files">
+          <div class="files-grid">
+            <div class="widget-card">
+              <div class="widget-header">
+                <div class="widget-title">
+                  <span class="widget-icon">💾</span>
+                  <span>Simpan &amp; Baca File <code>tasks.txt</code></span>
+                </div>
+              </div>
+              <p class="file-desc">
+                Format baris kompatibel dengan program C Student Task Manager:<br />
+                <code>ID|Title|Course|Deadline|Priority|Completed</code>
+              </p>
+              <div class="file-actions">
+                <button class="btn-primary" id="exportTasksTxtBtn">⬇ Unduh tasks.txt</button>
+                <label class="btn-secondary file-upload-label">
+                  ⬆ Impor tasks.txt
+                  <input type="file" id="importTasksTxtInput" accept=".txt" hidden />
+                </label>
+              </div>
+              <pre class="file-preview" id="tasksTxtPreview"></pre>
+            </div>
+
+            <div class="widget-card">
+              <div class="widget-header">
+                <div class="widget-title">
+                  <span class="widget-icon">🗓️</span>
+                  <span>Simpan &amp; Baca File <code>schedules.txt</code></span>
+                </div>
+              </div>
+              <p class="file-desc">
+                Format baris kompatibel dengan jadwal kuliah:<br />
+                <code>ID|Course|Day|StartTime|EndTime|Room</code>
+              </p>
+              <div class="file-actions">
+                <button class="btn-primary" id="exportSchedulesTxtBtn">⬇ Unduh schedules.txt</button>
+                <label class="btn-secondary file-upload-label">
+                  ⬆ Impor schedules.txt
+                  <input type="file" id="importSchedulesTxtInput" accept=".txt" hidden />
+                </label>
+              </div>
+              <pre class="file-preview" id="schedulesTxtPreview"></pre>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH / EDIT TUGAS -->
+  <div class="modal-backdrop" id="taskModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">Tambah Tugas Kuliah</h3>
+        <button class="modal-close" data-close="taskModal">&times;</button>
+      </div>
+      <form id="taskForm" class="modal-body">
+        <input type="hidden" id="taskEditId" />
+        <div class="form-group">
+          <label for="taskTitle">Nama Tugas</label>
+          <input type="text" id="taskTitle" required placeholder="Contoh: Laporan Praktikum Algoritma" />
+        </div>
+        <div class="form-group">
+          <label for="taskCourse">Mata Kuliah</label>
+          <input type="text" id="taskCourse" required placeholder="Contoh: Algoritma & Pemrograman" list="courseSuggestions" />
+          <datalist id="courseSuggestions"></datalist>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskDeadline">Deadline (YYYY-MM-DD)</label>
+            <input type="date" id="taskDeadline" required />
+          </div>
+          <div class="form-group">
+            <label for="taskTime">Waktu (Opsional)</label>
+            <input type="time" id="taskTime" value="23:59" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="taskPriority">Prioritas Tugas</label>
+          <select id="taskPriority" required>
+            <option value="1">1 — Tinggi (High)</option>
+            <option value="2" selected>2 — Sedang (Medium)</option>
+            <option value="3">3 — Rendah (Low)</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="taskModal">Batal</button>
+          <button type="submit" class="btn-primary">Simpan Tugas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TAMBAH JADWAL KULIAH -->
+  <div class="modal-backdrop" id="scheduleModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+      <div class="modal-header">
+        <h3 id="scheduleModalTitle">Tambah Jadwal Kuliah</h3>
+        <button class="modal-close" data-close="scheduleModal">&times;</button>
+      </div>
+      <form id="scheduleForm" class="modal-body">
+        <div class="form-group">
+          <label for="schedCourse">Mata Kuliah</label>
+          <input type="text" id="schedCourse" required placeholder="Contoh: Struktur Data" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="schedDay">Hari</label>
+            <select id="schedDay" required>
+              <option value="Senin">Senin</option>
+              <option value="Selasa">Selasa</option>
+              <option value="Rabu">Rabu</option>
+              <option value="Kamis">Kamis</option>
+              <option value="Jumat">Jumat</option>
+              <option value="Sabtu">Sabtu</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="schedRoom">Ruangan</label>
+            <input type="text" id="schedRoom" required placeholder="Contoh: Lab 302" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="schedStart">Jam Mulai</label>
+            <input type="time" id="schedStart" value="08:00" required />
+          </div>
+          <div class="form-group">
+            <label for="schedEnd">Jam Selesai</label>
+            <input type="time" id="schedEnd" value="10:00" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="scheduleModal">Batal</button>
+          <button type="submit" class="btn-primary">Simpan Jadwal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
